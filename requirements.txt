@@ -1,0 +1,15 @@
+# Core Data Science & ML packages
+pandas
+numpy
+scikit-learn
+joblib
+
+# Web Application Framework
+flask
+
+# Advanced Gradient Boosting (Exploratory phase)
+xgboost
+
+# Data Visualization (Jupyter notebook exploratory phase)
+matplotlib
+seaborn
