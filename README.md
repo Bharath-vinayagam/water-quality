@@ -8,6 +8,10 @@ An end-to-end Machine Learning pipeline and web application designed to evaluate
 
 The model is trained on the Brisbane Water Quality dataset (`brisbane_water_quality.csv`) which contains **30,894 entries** and **20 raw columns** consisting of physical sensor readings and data validation flags.
 
+The dataset can be downloaded or referenced from the following sources:
+*   **Kaggle**: [Water Quality Monitoring Dataset by Dan Becker](https://www.kaggle.com/datasets/dansbecker/water-quality-monitoring-dataset)
+*   **Official Source**: [Queensland Government Open Data Portal - Colmslie Monitoring Buoy](https://www.data.qld.gov.au/dataset/brisbane-river-colmslie-site-water-quality-monitoring-buoy)
+
 ### Data Dictionary
 
 | Parameter | Type | Description |

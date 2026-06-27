@@ -2,6 +2,10 @@
 
 This document provides a comprehensive technical overview of the machine learning decisions, architectural workflow, and evaluation metrics chosen for the Brisbane Water Quality Monitor & Predictor project.
 
+The model is trained on the Brisbane Water Quality dataset (`brisbane_water_quality.csv`), which is publicly accessible via:
+*   **Kaggle**: [Water Quality Monitoring Dataset by Dan Becker](https://www.kaggle.com/datasets/dansbecker/water-quality-monitoring-dataset)
+*   **Official Source**: [Queensland Government Open Data Portal - Colmslie Monitoring Buoy](https://www.data.qld.gov.au/dataset/brisbane-river-colmslie-site-water-quality-monitoring-buoy)
+
 ---
 
 ## 🧠 Model Selection & Rationale
