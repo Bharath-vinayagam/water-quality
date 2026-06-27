@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brisbane Water Quality Analysis & Potability Predictor</title>
+    <meta name="description" content="Predict and analyze the potability and quality of water based on sensor parameters (pH & Turbidity) trained on Brisbane Water Quality dataset.">
+    <!-- Google Fonts: Outfit and Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-gradient-start: #0a0f1d;
+            --bg-gradient-end: #070a13;
+            --card-bg: rgba(16, 22, 47, 0.65);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --accent-primary: #00b4d8;
+            --accent-secondary: #90e0ef;
+            --text-main: #f8f9fa;
+            --text-muted: #a0aec0;
+            
+            --success-color: #06d6a0;
+            --success-glow: rgba(6, 214, 160, 0.2);
+            --danger-color: #ef476f;
+            --danger-glow: rgba(239, 71, 111, 0.2);
+            --warning-color: #ffd166;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--bg-gradient-start), var(--bg-gradient-end));
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            padding: 2rem 1rem;
+        }
+
+        /* Background water wave effect */
+        .wave-bg {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            opacity: 0.03;
+            pointer-events: none;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            max-width: 600px;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(to right, var(--accent-secondary), var(--accent-primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.75rem;
+            letter-spacing: -0.5px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 950px;
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 2rem;
+            align-items: start;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Glassmorphic card */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(12px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: 0 25px 50px rgba(0, 180, 216, 0.1);
+        }
+
+        h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding-bottom: 0.75rem;
+            color: var(--accent-secondary);
+        }
+
+        /* Form styling */
+        .form-group {
+            margin-bottom: 1.75rem;
+            position: relative;
+        }
+
+        label {
+            display: block;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 1rem 1.25rem;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            color: var(--text-main);
+            font-size: 1.1rem;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        input[type="number"]:focus {
+            border-color: var(--accent-primary);
+            background: rgba(255, 255, 255, 0.06);
+            box-shadow: 0 0 15px rgba(0, 180, 216, 0.15);
+        }
+
+        .unit {
+            position: absolute;
+            right: 1.25rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            pointer-events: none;
+        }
+
+        .help-text {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 0.4rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .btn-predict {
+            width: 100%;
+            padding: 1.1rem;
+            background: linear-gradient(135deg, var(--accent-primary), #0077b6);
+            border: none;
+            border-radius: 12px;
+            color: var(--text-main);
+            font-size: 1.1rem;
+            font-weight: 600;
+            font-family: 'Outfit', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            box-shadow: 0 10px 20px rgba(0, 180, 216, 0.2);
+        }
+
+        .btn-predict:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 25px rgba(0, 180, 216, 0.35);
+            background: linear-gradient(135deg, #00c4e8, var(--accent-primary));
+        }
+
+        .btn-predict:active {
+            transform: translateY(1px);
+        }
+
+        /* Result Area */
+        .result-container {
+            display: none;
+            margin-top: 2rem;
+            border-radius: 16px;
+            padding: 1.75rem;
+            text-align: center;
+            animation: slideIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+        }
+
+        .result-success {
+            background: rgba(6, 214, 160, 0.08);
+            border: 1px solid rgba(6, 214, 160, 0.2);
+            box-shadow: 0 8px 32px var(--success-glow);
+        }
+
+        .result-success::before {
+            background-color: var(--success-color);
+        }
+
+        .result-danger {
+            background: rgba(239, 71, 111, 0.08);
+            border: 1px solid rgba(239, 71, 111, 0.2);
+            box-shadow: 0 8px 32px var(--danger-glow);
+        }
+
+        .result-danger::before {
+            background-color: var(--danger-color);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.4rem 1rem;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 1rem;
+        }
+
+        .result-success .status-badge {
+            background: rgba(6, 214, 160, 0.15);
+            color: var(--success-color);
+        }
+
+        .result-danger .status-badge {
+            background: rgba(239, 71, 111, 0.15);
+            color: var(--danger-color);
+        }
+
+        .potability-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .result-success .potability-title {
+            color: var(--success-color);
+        }
+
+        .result-danger .potability-title {
+            color: var(--danger-color);
+        }
+
+        .confidence {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+        }
+
+        .confidence span {
+            color: var(--text-main);
+            font-weight: 600;
+        }
+
+        .feedback-text {
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: var(--text-main);
+        }
+
+        /* Warning modal/overlay for untrained model */
+        .warning-banner {
+            background: rgba(255, 209, 102, 0.1);
+            border: 1px solid rgba(255, 209, 102, 0.3);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: var(--warning-color);
+            font-size: 0.9rem;
+            line-height: 1.4;
+            animation: pulseWarning 2s infinite ease-in-out;
+            max-width: 950px;
+            width: 100%;
+        }
+
+        .warning-icon {
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        /* Information Panel */
+        .info-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .info-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 1.5rem;
+        }
+
+        .info-card h3 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            color: var(--accent-primary);
+        }
+
+        .info-card p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .threshold-list {
+            list-style: none;
+            margin-top: 0.75rem;
+        }
+
+        .threshold-list li {
+            font-size: 0.9rem;
+            margin-bottom: 0.4rem;
+            display: flex;
+            justify-content: space-between;
+            color: var(--text-muted);
+        }
+
+        .threshold-list li span:last-child {
+            color: var(--text-main);
+            font-weight: 600;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            display: none;
+            width: 24px;
+            height: 24px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--text-main);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        /* Animations */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(15px) scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes pulseWarning {
+            0%, 100% { border-color: rgba(255, 209, 102, 0.3); }
+            50% { border-color: rgba(255, 209, 102, 0.7); }
+        }
+
+        footer {
+            margin-top: auto;
+            padding-top: 3rem;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Water waves svg pattern in background -->
+    <svg class="wave-bg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320">
+        <path fill="#00b4d8" fill-opacity="1" d="M0,192L48,197.3C96,203,192,213,288,192C384,171,480,117,576,101.3C672,85,768,107,864,122.7C960,139,1056,149,1152,144C1248,139,1344,117,1392,106.7L1440,96L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path>
+    </svg>
+
+    <header>
+        <h1>Brisbane Water Quality Monitor</h1>
+        <p>Real-time potability analyzer utilizing a Random Forest Classifier trained on sensor observations in the Brisbane River Basin.</p>
+    </header>
+
+    {% if not model_trained %}
+    <div class="warning-banner" id="warningBanner">
+        <span class="warning-icon">⚠️</span>
+        <div>
+            <strong>Machine Learning Model Offline:</strong> The serialized model files (<code>model.pkl</code> / <code>scaler.pkl</code>) were not detected. Please execute <code>python train.py</code> in the directory to train and generate files, then reload.
+        </div>
+    </div>
+    {% endif %}
+
+    <main class="container">
+        <!-- Form Panel -->
+        <section class="card">
+            <h2>Enter Sensor Readings</h2>
+            <form id="predictionForm">
+                <div class="form-group">
+                    <label for="phInput">pH Level (Acidity/Basicity)</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="phInput" name="ph" step="0.01" min="0" max="14" placeholder="e.g. 7.35" required>
+                    </div>
+                    <div class="help-text">
+                        <span>Range: 0.00 – 14.00</span>
+                        <span>Acceptable Range: 6.50 – 8.50</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="turbidityInput">Turbidity (Water Clarity)</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="turbidityInput" name="turbidity" step="0.01" min="0" placeholder="e.g. 1.84" required>
+                        <span class="unit">NTU</span>
+                    </div>
+                    <div class="help-text">
+                        <span>Nephelometric Turbidity Units</span>
+                        <span>Acceptable Limit: &le; 5.00 NTU</span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-predict" id="submitBtn">
+                    <span class="btn-text">Analyze Quality</span>
+                    <div class="spinner" id="btnSpinner"></div>
+                </button>
+            </form>
+
+            <!-- Result Box -->
+            <div class="result-container" id="resultBox">
+                <div class="status-badge" id="statusBadge">Status</div>
+                <div class="potability-title" id="resultTitle">Prediction</div>
+                <div class="confidence">Confidence Score: <span id="confidenceScore">0%</span></div>
+                <p class="feedback-text" id="feedbackText">Feedback detail will display here.</p>
+            </div>
+        </section>
+
+        <!-- Information Panel -->
+        <section class="info-panel">
+            <div class="info-card">
+                <h3>About the Model</h3>
+                <p>This web application utilizes a high-precision Random Forest Classifier (Accuracy: <strong>99.45%</strong>) to diagnose whether river basin or storage water is potable. It maps pH and Turbidity parameters against standard Australian Drinking Water Guidelines (ADWG).</p>
+            </div>
+
+            <div class="info-card">
+                <h3>Safety Guidelines</h3>
+                <p>Water quality parameters used by the Brisbane City Council and regional monitoring authorities rely heavily on key safety thresholds:</p>
+                <ul class="threshold-list">
+                    <li>
+                        <span>pH Scale (Neutrality)</span>
+                        <span>6.5 – 8.5 pH</span>
+                    </li>
+                    <li>
+                        <span>Turbidity (Suspended solids)</span>
+                        <span>&le; 5.0 NTU</span>
+                    </li>
+                    <li>
+                        <span>Dissolved Oxygen (DO)*</span>
+                        <span>&ge; 5.0 mg/L</span>
+                    </li>
+                </ul>
+                <p style="margin-top: 0.75rem; font-size: 0.8rem; font-style: italic;">*Note: The model automatically infers classification from pH & Turbidity, representing typical physical sensors deployed in autonomous telemetry units.</p>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Brisbane Water Quality Project. Designed for autonomous testing and use.</p>
+    </footer>
+
+    <script>
+        document.getElementById('predictionForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const submitBtn = document.getElementById('submitBtn');
+            const btnText = submitBtn.querySelector('.btn-text');
+            const spinner = document.getElementById('btnSpinner');
+            const resultBox = document.getElementById('resultBox');
+            
+            const ph = document.getElementById('phInput').value;
+            const turbidity = document.getElementById('turbidityInput').value;
+            
+            // UI Loading state
+            btnText.textContent = 'Analyzing...';
+            spinner.style.display = 'block';
+            submitBtn.disabled = true;
+            resultBox.style.display = 'none';
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        ph: parseFloat(ph),
+                        turbidity: parseFloat(turbidity)
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    // Update result box based on safety
+                    resultBox.className = 'result-container'; // reset classes
+                    
+                    if (data.potable) {
+                        resultBox.classList.add('result-success');
+                        document.getElementById('statusBadge').textContent = 'Safe';
+                        document.getElementById('resultTitle').textContent = 'POTABLE / GOOD QUALITY';
+                    } else {
+                        resultBox.classList.add('result-danger');
+                        document.getElementById('statusBadge').textContent = 'Unsafe';
+                        document.getElementById('resultTitle').textContent = 'NON-POTABLE / POOR';
+                    }
+                    
+                    document.getElementById('confidenceScore').textContent = `${(data.confidence * 100).toFixed(2)}%`;
+                    document.getElementById('feedbackText').textContent = data.feedback;
+                    
+                    // Display results with animation
+                    resultBox.style.display = 'block';
+                } else {
+                    alert(data.error || 'An error occurred during prediction.');
+                }
+            } catch (error) {
+                console.error('Error fetching prediction:', error);
+                alert('Connection to server failed. Make sure app.py is running.');
+            } finally {
+                // Restore button state
+                btnText.textContent = 'Analyze Quality';
+                spinner.style.display = 'none';
+                submitBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
